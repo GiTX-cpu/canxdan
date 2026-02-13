@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine 💫</title>
+
+<!-- Google Font for romantic style -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
+
+<style>
+  /* === Futuristic background & page design === */
+  body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #0b0f3f, #001f5b);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Orbitron', sans-serif;
+    overflow: hidden;
+    color: #f5d042;
+  }
+
+  .container {
+    text-align: center;
+    z-index: 2;
+  }
+
+  h1 {
+    font-size: 2.3rem;
+    margin-bottom: 40px;
+    text-shadow: 0 0 15px #f5d042, 0 0 25px #00ffff;
+  }
+
+  button {
+    padding: 18px 42px;
+    font-size: 1.3rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    margin: 12px;
+    transition: all 0.3s ease;
+  }
+
+  #yes {
+    background: #00d4ff;
+    color: #001f5b;
+    box-shadow: 0 0 20px #00d4ff;
+  }
+
+  #no {
+    background: #001f5b;
+    color: #00d4ff;
+    position: absolute;
+    box-shadow: 0 0 15px #00ffff;
+  }
+
+  #celebrate {
+    display: none;
+    font-size: 2.8rem;
+    animation: pulse 0.8s infinite alternate;
+    text-shadow: 0 0 25px #f5d042, 0 0 40px #00ffff;
+  }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.15); }
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+  }
+
+  /* === Secret Surprise === */
+  #secret {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    font-size: 1rem;
+    border-radius: 30px;
+    background: #f5d042;
+    color: #001f5b;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 0 15px #00ffff;
+    z-index: 9999;
+  }
+
+  /* === Envelope & Letter === */
+  #envelope {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 200px;
+    height: 120px;
+    background: linear-gradient(145deg, #001f5b, #003366);
+    border-radius: 8px;
+    box-shadow: 0 0 30px #00ffff, 0 0 60px #f5d042;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 9998;
+    overflow: hidden;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    transition: transform 3s ease-out, opacity 0.5s ease;
+    display: flex;
+  }
+
+  #flap {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 50%;
+    background: linear-gradient(145deg, #003366, #0055aa);
+    transform-origin: top center;
+    transition: transform 3s ease-out;
+    z-index: 2;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+
+  #letter {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 300px;
+    height: 150px;
+    background: #fff;
+    color: #001f5b;
+    border-radius: 8px;
+    padding: 30px;
+    font-size: 1.5rem;
+    font-family: 'Dancing Script', cursive;
+    text-align: center;
+    line-height: 2.2rem;
+    opacity: 0;
+    z-index: 9999;
+    overflow-wrap: break-word;
+    box-shadow: 0 0 40px #f5d042, 0 0 70px #00ffff;
+    transition: all 2s ease-out;
+  }
+
+  #letter.fullscreen {
+    width: 95vw;
+    height: 85vh;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+
+  .fade-line {
+    opacity: 0;
+    display: block;
+    transition: opacity 0.7s ease-in;
+    margin-bottom: 15px;
+  }
+  
+  #valentinePhoto {
+  margin-bottom: 30px; /* space between photo and question */
+  display: flex;
+  justify-content: center; /* center horizontally */
+}
+
+#valentinePhoto img {
+  width: 250px;    /* regular size */
+  height: auto;    /* keep aspect ratio */
+  border-radius: 15px;
+  box-shadow: 0 0 25px #00ffff, 0 0 40px #f5d042;
+  transition: transform 0.5s ease;
+}
+
+#valentinePhoto img:hover {
+  transform: scale(1.05); /* subtle zoom on hover */
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+<canvas id="stars"></canvas>
+
+<div class="container">
+  <div id="valentinePhoto">
+    <img src="0f22e0d9916862b206fc978d390fc652.jpg" alt="Valentine Photo" />
+  </div>
+
+  <h1 id="question">Will you be my Valentine? 💫</h1>
+  <button id="yes">Yes 💖</button>
+  <button id="no">No 💔</button>
+  <div id="celebrate">Hooray!!! 🎆✨</div>
+</div>
+
+<audio id="music" src="Love.mp3.mp3" loop></audio>
+<audio id="letterMusic" src="tokyorifft-slow-kiss-on-a-hot-night-466265.mp3" loop></audio>
+
+<!-- Secret Surprise -->
+<button id="secret">I have one more surprise 🎁</button>
+
+<!-- Envelope & Letter -->
+<div id="envelope">
+  <div id="flap"></div>
+</div>
+<div id="letter"></div>
+
+<script>
+  // === Buttons & Music ===
+  const yesBtn = document.getElementById("yes");
+  const noBtn = document.getElementById("no");
+  const celebrate = document.getElementById("celebrate");
+  const question = document.getElementById("question");
+  const music = document.getElementById("music");
+  const letterMusic = document.getElementById("letterMusic");
+
+  // === Move NO button ===
+  noBtn.style.left = "50%";
+  noBtn.style.top = "65%";
+
+  function moveNo() {
+    const x = Math.random() * (window.innerWidth - 120);
+    const y = Math.random() * (window.innerHeight - 120);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  }
+
+  noBtn.addEventListener("mouseover", moveNo);
+  noBtn.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    moveNo();
+  });
+
+  // === Fireworks ===
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  let particles = [];
+
+  function createFirework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height / 2;
+    const colors = ["#00ffff", "#f5d042", "#00d4ff", "#ffffff"];
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x, y,
+        angle: Math.random() * Math.PI * 2,
+        speed: Math.random() * 5 + 2,
+        radius: Math.random() * 2 + 1,
+        life: 100,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function animateFireworks() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, i) => {
+      p.x += Math.cos(p.angle) * p.speed;
+      p.y += Math.sin(p.angle) * p.speed;
+      p.life--;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      if (p.life <= 0) particles.splice(i, 1);
+    });
+    requestAnimationFrame(animateFireworks);
+  }
+
+  // === Floating stars ===
+  const starCanvas = document.getElementById("stars");
+  const sctx = starCanvas.getContext("2d");
+  starCanvas.width = window.innerWidth;
+  starCanvas.height = window.innerHeight;
+
+  let stars = [];
+  for(let i=0;i<100;i++){
+    stars.push({
+      x: Math.random()*window.innerWidth,
+      y: Math.random()*window.innerHeight,
+      radius: Math.random()*1.5+0.5,
+      alpha: Math.random()
+    });
+  }
+
+  function animateStars(){
+    sctx.clearRect(0,0,starCanvas.width,starCanvas.height);
+    stars.forEach(s=>{
+      s.alpha += (Math.random()*0.05-0.025);
+      if(s.alpha>1) s.alpha=1;
+      if(s.alpha<0) s.alpha=0;
+      sctx.beginPath();
+      sctx.arc(s.x,s.y,s.radius,0,Math.PI*2);
+      sctx.fillStyle = `rgba(245,208,66,${s.alpha})`;
+      sctx.fill();
+    });
+    requestAnimationFrame(animateStars);
+  }
+  animateStars();
+
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    starCanvas.width = window.innerWidth;
+    starCanvas.height = window.innerHeight;
+  });
+
+  // === Telegram ===
+  const TELEGRAM_BOT_TOKEN = "8409739442:AAH3yrCrAWvaTnL3dDVn9zwWkKxOFsGceBQ";
+  const TELEGRAM_CHAT_ID = "6169765262";
+
+  function sendTelegramMessage(message) {
+    const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_CHAT_ID}&text=${encodeURIComponent(message)}`;
+    fetch(url)
+      .then(res => console.log("Telegram message sent!"))
+      .catch(err => console.error("Error sending Telegram message:", err));
+  }
+
+  // === Secret Surprise ===
+  const secretBtn = document.getElementById("secret");
+  const envelope = document.getElementById("envelope");
+  const flap = document.getElementById("flap");
+  const letter = document.getElementById("letter");
+
+  const poem = [
+    "I miss the light your smile would bring,",
+    "The quiet hum of your gentle being,",
+    "Your face lingers in my restless mind,",
+    "A fleeting shadow I cannot leave behind,",
+    "I miss your vibe, the energy you share,",
+    "The way you float through everywhere unaware,",
+    "I miss your laugh, your voice, your air,",
+    "Each piece of you feels everywhere,",
+    "I miss you in ways words cannot contain,",
+    "I miss you wholly, through joy and pain.",
+  ];
+  secretBtn.addEventListener("click", () => {
+    music.pause();
+    letterMusic.play();
+
+    // Show envelope & scale up
+    envelope.style.opacity = 1;
+    envelope.style.transform = "translate(-50%, -50%) scale(1)";
+
+    // Slowly open flap
+    flap.style.transform = "rotateX(-150deg)";
+
+    setTimeout(() => {
+      // Expand letter to almost full screen
+      letter.classList.add("fullscreen");
+      letter.style.opacity = 1;
+
+      // Show poem line by line
+      let i = 0;
+      letter.innerHTML = "";
+      function showLine() {
+        if (i >= poem.length) return;
+        const span = document.createElement("span");
+        span.innerHTML = poem[i];
+        span.classList.add("fade-line");
+        letter.appendChild(span);
+
+        setTimeout(() => { span.style.opacity = 1; }, 50);
+
+        i++;
+        setTimeout(showLine, 1200);
+      }
+      showLine();
+    }, 3000);
+  });
+
+  // === YES button ===
+  yesBtn.addEventListener("click", () => {
+    question.style.display = "none";
+    yesBtn.style.display = "none";
+    noBtn.style.display = "none";
+    celebrate.style.display = "block";
+
+    music.play();
+    animateFireworks();
+    setInterval(createFirework, 700);
+
+    sendTelegramMessage("She said YES 💫 at " + new Date().toLocaleString());
+    secretBtn.style.display = "block";
+  });
+
+  yesBtn.addEventListener("click", () => {
+  question.style.display = "none";
+  yesBtn.style.display = "none";
+  noBtn.style.display = "none";
+  celebrate.style.display = "block";
+
+  music.play();
+  animateFireworks();
+  setInterval(createFirework, 700);
+
+  sendTelegramMessage("She said YES 💫 at " + new Date().toLocaleString());
+  secretBtn.style.display = "block";
+
+  // === Swap photo ===
+  const photo = document.querySelector("#valentinePhoto img");
+  photo.src = "images~2.jpeg"; // new photo
+});
+</script>
+
+</body>
+</html>
